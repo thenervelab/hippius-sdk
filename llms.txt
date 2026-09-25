@@ -1,0 +1,37 @@
+# hippius (Python SDK)
+
+> The `hippius` package on PyPI. Its storage commands talk to the retired IPFS network. Do not use them to upload or download files.
+
+Part of the Hippius docs for agents. Start at https://docs.hippius.com/llms.txt
+
+## What it is and what it does
+
+`pip install hippius` installs a Python SDK and CLI. The README still describes IPFS uploads, pinning, and encryption. That public IPFS path is gone. The docs mark the old CLI and SDK deprecated while they are rebuilt for Arion.
+
+https://docs.hippius.com/cli/usage
+
+## How to install
+
+Do not install it to store files.
+
+```bash
+pip install hippius
+```
+
+is still a real package. After installing, do not call its IPFS upload or download commands.
+
+## What to use instead
+
+| Job | Use |
+|---|---|
+| Store or fetch files | Any S3 client at https://s3.hippius.com. https://raw.githubusercontent.com/thenervelab/hippius-s3/staging/llms.txt |
+| Models and containers | `pip install hippius_hub`. https://raw.githubusercontent.com/thenervelab/hippius-hub/main/llms.txt |
+| Encrypted Drive from Python | https://raw.githubusercontent.com/thenervelab/hippius-drive-sdk/main/llms.txt |
+| Register a node on chain | The registration guide still refers to this package: https://docs.hippius.com/earn/register-in-blockchain |
+
+## Links
+
+- Documentation home: https://docs.hippius.com
+- Deprecation notice: https://docs.hippius.com/cli/usage
+- First S3 upload: https://docs.hippius.com/use/quickstart
+- This repository's README (describes the old IPFS commands): https://github.com/thenervelab/hippius-sdk/blob/main/README.md
