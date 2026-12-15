@@ -191,24 +191,19 @@ jobs:
               exit 1
             }
             base=$(basename "${f}")
-            case "${base}" in
-              "hippius-${EXPECTED_VERSION}-py3-none-macosx_"*"_arm64.whl")
-                seen_mac_arm=$((seen_mac_arm + 1))
-                ;;
-              "hippius-${EXPECTED_VERSION}-py3-none-macosx_"*"_x86_64.whl")
-                seen_mac_x64=$((seen_mac_x64 + 1))
-                ;;
-              "hippius-${EXPECTED_VERSION}-py3-none-"*"x86_64"*"musllinux_1_2_x86_64.whl")
-                seen_lin_x64=$((seen_lin_x64 + 1))
-                ;;
-              "hippius-${EXPECTED_VERSION}-py3-none-"*"aarch64"*"musllinux_1_2_aarch64.whl")
-                seen_lin_arm=$((seen_lin_arm + 1))
-                ;;
-              *)
-                echo "::error::unexpected artifact filename in dist: ${base}"
-                exit 1
-                ;;
-            esac
+            prefix="hippius-${EXPECTED_VERSION}-py3-none-"
+            if [[ "${base}" =~ ^hippius-[0-9]+\.[0-9]+\.[0-9]+-py3-none-macosx_[0-9]+_[0-9]+_arm64\.whl$ ]] && [[ "${base}" == "${prefix}"* ]]; then
+              seen_mac_arm=$((seen_mac_arm + 1))
+            elif [[ "${base}" =~ ^hippius-[0-9]+\.[0-9]+\.[0-9]+-py3-none-macosx_[0-9]+_[0-9]+_x86_64\.whl$ ]] && [[ "${base}" == "${prefix}"* ]]; then
+              seen_mac_x64=$((seen_mac_x64 + 1))
+            elif [[ "${base}" =~ ^hippius-[0-9]+\.[0-9]+\.[0-9]+-py3-none-(manylinux2014_x86_64\.manylinux_2_17_x86_64|manylinux_2_17_x86_64\.manylinux2014_x86_64)\.musllinux_1_2_x86_64\.whl$ ]] && [[ "${base}" == "${prefix}"* ]]; then
+              seen_lin_x64=$((seen_lin_x64 + 1))
+            elif [[ "${base}" =~ ^hippius-[0-9]+\.[0-9]+\.[0-9]+-py3-none-(manylinux2014_aarch64\.manylinux_2_17_aarch64|manylinux_2_17_aarch64\.manylinux2014_aarch64)\.musllinux_1_2_aarch64\.whl$ ]] && [[ "${base}" == "${prefix}"* ]]; then
+              seen_lin_arm=$((seen_lin_arm + 1))
+            else
+              echo "::error::unexpected artifact filename in dist: ${base}"
+              exit 1
+            fi
           done
           if [ "${seen_mac_arm}.${seen_mac_x64}.${seen_lin_x64}.${seen_lin_arm}" != "1.1.1.1" ]; then
             echo "::error::missing target wheel(s): ${seen_mac_arm}.${seen_mac_x64}.${seen_lin_x64}.${seen_lin_arm}"
