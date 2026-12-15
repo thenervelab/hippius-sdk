@@ -1,6 +1,19 @@
-# Hippius
+# Hippius (Legacy 0.2.x IPFS Python SDK — Archived)
 
-A Python SDK and CLI for interacting with Hippius blockchain storage, designed specifically for ML developers working with Bittensor.
+> **Important (`hippius` >= `0.27.1` on PyPI):** The `hippius` package on PyPI now distributes **`hipc`**, the unified Hippius CLI for Object Storage (S3), Confidential VMs & Sealed Self-Custody, Confidential Sandboxes, Managed Kubernetes/PostgreSQL, App Engine, CDN/WAF, Authoritative DNS, Hub, and Billing:
+>
+> ```bash
+> pip install --upgrade hippius
+> # or isolated:
+> uv tool install hippius
+> pipx install hippius
+> ```
+>
+> Source & documentation for `hipc`: **https://github.com/thenervelab/hippius-cli** · **https://docs.hippius.com**
+>
+> *(Note: Do **not** run `pip install hipc` — `hipc` on PyPI is an unrelated third-party package, not Hippius. Users requiring the retired 0.2.x IPFS Python SDK can pin `pip install "hippius==0.2.77"`.)*
+
+A legacy Python SDK and CLI for interacting with retired Hippius IPFS storage.
 
 ## Features
 

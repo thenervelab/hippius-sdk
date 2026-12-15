@@ -1,75 +1,20 @@
-name: Tag to Release and Publish
+name: Tag to Release (Legacy Retired)
 
+# Automatic PyPI publishing from this legacy 0.2.x IPFS SDK repository is retired:
+# `hippius` on PyPI (>= 0.27.1) now ships the `hipc` CLI binary wheels built from
+# `thenervelab/hippius-cli` (and relayed via `.github/workflows/publish-hipc-pypi.yml`).
 on:
-  push:
-    tags:
-      - 'v*'  # Push events to tags matching v*, i.e. v1.0, v20.15.10
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  create-release:
-    name: Create Release
+  retired:
+    name: Legacy 0.2.x PyPI publish retired
     runs-on: ubuntu-latest
-    # Add explicit permissions for creating releases
-    permissions:
-      contents: write
-      id-token: write
-      packages: write
-      issues: write
-      pull-requests: write
-    outputs:
-      upload_url: ${{ steps.create_release.outputs.upload_url }}
-    
+    timeout-minutes: 5
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-      
-    - name: Get version from tag
-      id: get_version
-      run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
-      
-    - name: Create Release
-      id: create_release
-      run: |
-        gh release create ${{ github.ref_name }} \
-          --title "Release ${{ github.ref_name }}" \
-          --notes "Release ${{ github.ref_name }}
-          
-          Changes in this release:
-          - Automated release from tag ${{ github.ref_name }}
-          - See commit history for details"
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  
-  build-and-publish:
-    name: Build and publish to PyPI
-    needs: create-release
-    runs-on: ubuntu-latest
-    # Add explicit permissions for publishing
-    permissions:
-      contents: write
-      id-token: write
-    
-    steps:
-    - uses: actions/checkout@v3
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.10"
-    - name: Install Poetry
-      uses: snok/install-poetry@v1
-      with:
-        version: 1.5.1
-        virtualenvs-create: true
-        virtualenvs-in-project: true
-    - name: Install dependencies
-      run: |
-        poetry install
-    - name: Build package
-      run: |
-        poetry build
-    - name: Publish to PyPI
-      run: |
-        # Just use the environment variable for authentication
-        poetry publish --no-interaction
-      env:
-        POETRY_PYPI_TOKEN_PYPI: ${{ secrets.PYPI_API_TOKEN }} 
+      - name: Notice
+        run: |
+          echo "::notice::Legacy 0.2.x IPFS SDK PyPI publishing is retired. PyPI package 'hippius' now distributes hipc from thenervelab/hippius-cli."
