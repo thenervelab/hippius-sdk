@@ -1,6 +1,6 @@
 # Hippius (Legacy 0.2.x IPFS Python SDK — Archived)
 
-> **Important (`hippius` >= `0.29.0` on PyPI):** The `hippius` package on PyPI now installs the **`hippius`** command, the unified Hippius CLI for Object Storage (S3), Confidential VMs & Sealed Self-Custody, Confidential Sandboxes, Managed Kubernetes/PostgreSQL, App Engine, CDN/WAF, Authoritative DNS, Hub, and Billing:
+> **Important (`hippius` >= `0.29.0` on PyPI):** The `hippius` package on PyPI now installs the **`hippius`** command, the unified Hippius CLI for Object Storage (S3), Confidential VMs & Sealed Self-Custody, Confidential Sandboxes, Managed Kubernetes/PostgreSQL, App Engine, CDN/WAF, Authoritative DNS, Hub, and Billing. Its wheels exist only for macOS (x86_64, arm64) and Linux (x86_64, aarch64); on Windows, `pip install hippius` quietly installs the old IPFS SDK 0.2.77 instead:
 >
 > ```bash
 > pip install --upgrade hippius
@@ -28,15 +28,17 @@ A legacy Python SDK and CLI for interacting with retired Hippius IPFS storage.
 
 ## Installation
 
+These commands install this retired IPFS-era SDK, pinned to its last release, 0.2.77. An unpinned `hippius` from PyPI is now the `hippius` CLI (see above).
+
 ```bash
 # Using pip
-pip install hippius
+pip install "hippius==0.2.77"
 
 # Using Poetry
-poetry add hippius
+poetry add "hippius==0.2.77"
 
 # With clipboard support for encryption key utility
-poetry add hippius -E clipboard
+poetry add "hippius==0.2.77" -E clipboard
 ```
 
 ## ⚠️ IMPORTANT: IPFS Node Configuration Required
