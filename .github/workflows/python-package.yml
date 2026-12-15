@@ -51,7 +51,7 @@ jobs:
 
     - name: Create test environment file
       env:
-        HIPPIUS_TEST_KEY: ${{ secrets.HIPPIUS_KEY }}
+        HIPPIUS_TEST_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.HIPPIUS_KEY || '' }}
       run: |
         {
           printf 'HIPPIUS_KEY=%s\n' "${HIPPIUS_TEST_KEY}"

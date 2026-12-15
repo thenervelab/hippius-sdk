@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Signed thenervelab/hippius-cli release tag (e.g. v0.27.1)"
+        description: "Signed thenervelab/hippius-cli release tag (>= v0.27.1)"
         required: true
         type: string
 
@@ -28,6 +28,7 @@ env:
 jobs:
   verify-release:
     name: Verify Sigstore-signed hippius-cli release
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -49,10 +50,11 @@ jobs:
             exit 1
           fi
           version="${TAG#v}"
-          major="${BASH_REMATCH[1]}"
-          minor="${BASH_REMATCH[2]}"
-          if (( 10#${major} == 0 && 10#${minor} < 27 )); then
-            echo "::error::refusing to publish pre-0.27 tag (${TAG}) over hippius on PyPI"
+          major=$((10#${BASH_REMATCH[1]}))
+          minor=$((10#${BASH_REMATCH[2]}))
+          patch=$((10#${BASH_REMATCH[3]}))
+          if (( major == 0 && (minor < 27 || (minor == 27 && patch < 1)) )); then
+            echo "::error::refusing to publish pre-0.27.1 tag (${TAG}) over hippius on PyPI"
             exit 1
           fi
 
@@ -140,24 +142,76 @@ jobs:
 
   publish:
     name: Publish wheels to PyPI
+    if: github.ref == 'refs/heads/main'
     needs: [verify-release, wheels]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/hippius/
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: wheel-*
           path: dist
           merge-multiple: true
-      - name: Verify all 4 target wheels are present
+      - name: Re-verify tag SHA and closed wheel allowlist
         env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          EXPECTED_SHA: ${{ needs.verify-release.outputs.commit_sha }}
           EXPECTED_VERSION: ${{ needs.verify-release.outputs.version }}
         run: |
           set -euo pipefail
+          ref=$(gh api "repos/${CLI_REPO}/git/ref/tags/${TAG}" --jq '.object.type + " " + .object.sha')
+          obj_type="${ref%% *}"
+          now_sha="${ref#* }"
+          if [ "${obj_type}" = "tag" ]; then
+            now_sha=$(gh api "repos/${CLI_REPO}/git/tags/${now_sha}" --jq '.object.sha')
+          fi
+          if [ "${now_sha}" != "${EXPECTED_SHA}" ]; then
+            echo "::error::tag ${TAG} moved to ${now_sha} while ${EXPECTED_SHA} was built"
+            exit 1
+          fi
+
           ls -la dist
-          count=$(find dist -maxdepth 1 -name "hippius-${EXPECTED_VERSION}-*.whl" | wc -l | tr -d ' ')
-          if [ "${count}" != "4" ]; then
-            echo "::error::expected 4 wheels for hippius ${EXPECTED_VERSION}, found ${count}"
+          total_entries=$(find dist -mindepth 1 | wc -l | tr -d ' ')
+          if [ "${total_entries}" != "4" ]; then
+            echo "::error::expected exactly 4 entries in dist, found ${total_entries}"
+            exit 1
+          fi
+
+          seen_mac_arm=0
+          seen_mac_x64=0
+          seen_lin_x64=0
+          seen_lin_arm=0
+          for f in dist/*; do
+            [ -f "${f}" ] && [ ! -L "${f}" ] || {
+              echo "::error::non-regular file in dist: ${f}"
+              exit 1
+            }
+            base=$(basename "${f}")
+            case "${base}" in
+              "hippius-${EXPECTED_VERSION}-py3-none-macosx_"*"_arm64.whl")
+                seen_mac_arm=$((seen_mac_arm + 1))
+                ;;
+              "hippius-${EXPECTED_VERSION}-py3-none-macosx_"*"_x86_64.whl")
+                seen_mac_x64=$((seen_mac_x64 + 1))
+                ;;
+              "hippius-${EXPECTED_VERSION}-py3-none-"*"x86_64"*"musllinux_1_2_x86_64.whl")
+                seen_lin_x64=$((seen_lin_x64 + 1))
+                ;;
+              "hippius-${EXPECTED_VERSION}-py3-none-"*"aarch64"*"musllinux_1_2_aarch64.whl")
+                seen_lin_arm=$((seen_lin_arm + 1))
+                ;;
+              *)
+                echo "::error::unexpected artifact filename in dist: ${base}"
+                exit 1
+                ;;
+            esac
+          done
+          if [ "${seen_mac_arm}.${seen_mac_x64}.${seen_lin_x64}.${seen_lin_arm}" != "1.1.1.1" ]; then
+            echo "::error::missing target wheel(s): ${seen_mac_arm}.${seen_mac_x64}.${seen_lin_x64}.${seen_lin_arm}"
             exit 1
           fi
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
