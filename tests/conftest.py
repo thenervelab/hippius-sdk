@@ -5,7 +5,6 @@ This module provides shared fixtures for testing the Hippius SDK,
 including API client setup, test data generation, and cleanup utilities.
 """
 
-import asyncio
 import os
 import subprocess
 import tempfile
@@ -26,14 +25,6 @@ from hippius_sdk.config import get_hippius_key
 # Load environment variables from .env first, then .env.test (which can override)
 load_dotenv(".env")
 load_dotenv(".env.test", override=True)
-
-
-@pytest.fixture(scope="session")
-def event_loop():
-    """Create an event loop for the test session."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
 
 
 @pytest.fixture(scope="session")
