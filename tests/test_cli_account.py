@@ -3,6 +3,7 @@ Unit tests for the CLI account management commands.
 
 Updated for v0.3.0 - HIPPIUS_KEY authentication only.
 """
+
 from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
