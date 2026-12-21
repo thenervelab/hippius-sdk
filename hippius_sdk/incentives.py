@@ -380,9 +380,11 @@ def main():
         nonce = (
             bytes.fromhex(args.nonce_hex[2:])
             if args.nonce_hex and args.nonce_hex.startswith("0x")
-            else bytes.fromhex(args.nonce_hex)
-            if args.nonce_hex
-            else secrets.token_bytes(32)
+            else (
+                bytes.fromhex(args.nonce_hex)
+                if args.nonce_hex
+                else secrets.token_bytes(32)
+            )
         )
 
         expires_at_block = current_block_number + args.expires_in
@@ -499,9 +501,11 @@ def main():
         nonce = (
             bytes.fromhex(args.nonce_hex[2:])
             if args.nonce_hex and args.nonce_hex.startswith("0x")
-            else bytes.fromhex(args.nonce_hex)
-            if args.nonce_hex
-            else secrets.token_bytes(32)
+            else (
+                bytes.fromhex(args.nonce_hex)
+                if args.nonce_hex
+                else secrets.token_bytes(32)
+            )
         )
 
         expires_at_block = current_block_number + args.expires_in

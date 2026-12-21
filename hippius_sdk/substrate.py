@@ -470,9 +470,9 @@ class SubstrateClient:
             account_info["storage_stats"] = {
                 "files": total_files,
                 "bytes_used": total_size_bytes,
-                "size_formatted": format_size(total_size_bytes)
-                if total_size_bytes
-                else "0 bytes",
+                "size_formatted": (
+                    format_size(total_size_bytes) if total_size_bytes else "0 bytes"
+                ),
             }
 
             # Include file list if requested

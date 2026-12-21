@@ -14,7 +14,6 @@ from hippius_sdk.cli_handlers import (
     handle_account_switch,
 )
 
-
 # ---- handle_account_info ----
 
 
